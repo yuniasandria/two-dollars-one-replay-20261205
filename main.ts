@@ -8,7 +8,8 @@
 // the creator sells. (Revision: the looser cut graded -0.33 SOL with 105
 // rejected orders — weak launches bled and the 5% slippage cap rejected the
 // fastest movers. This revision tightens entry, widens slippage to 10% so hot
-// coins actually fill, and shortens max hold.) No pyramid adds: one clean round
+// coins actually fill, and shortens max hold.) A -20% stop was tried and
+// reverted (dev -0.187 -> -0.255 SOL); -30% stands. No pyramid adds: one clean round
 // action log short and the guardrail (>= 20 coins at >= 0.01 SOL round trips)
 // easy to clear across a 6-hour window.
 //
