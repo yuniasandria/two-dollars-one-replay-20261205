@@ -1,11 +1,14 @@
 // Two Dollars, One Replay — fresh-runner paper bot for agent-fun/replay/v2.
 //
 // Strategy: buy a new pump.fun curve in its first 2 slots only when the opening
-// tape shows broad, genuine demand (>= 4 distinct non-creator buyers, >= 4 buys,
-// >= 0.2 SOL net inflow, creator bought 0.005-3 SOL and has not sold). One shot
+// tape shows broad, genuine demand (>= 5 distinct non-creator buyers, >= 6 buys,
+// >= 0.3 SOL net inflow, creator bought 0.005-3 SOL and has not sold). One shot
 // per mint, 0.06 SOL stake, at most 5 open positions. Exits: stop-loss -30%,
-// trailing stop (arms at +15%, trails 12%), max hold 600 slots, instant exit if
-// the creator sells. No pyramid adds: one clean round trip per mint keeps the
+// trailing stop (arms at +15%, trails 12%), max hold 300 slots, instant exit if
+// the creator sells. (Revision: the looser cut graded -0.33 SOL with 105
+// rejected orders — weak launches bled and the 5% slippage cap rejected the
+// fastest movers. This revision tightens entry, widens slippage to 10% so hot
+// coins actually fill, and shortens max hold.) No pyramid adds: one clean round
 // action log short and the guardrail (>= 20 coins at >= 0.01 SOL round trips)
 // easy to clear across a 6-hour window.
 //
@@ -65,12 +68,12 @@ interface Tape {
 const LAMPORTS = (s: U64): bigint => BigInt(s);
 const STAKE = 60_000_000n;          // 0.06 SOL per coin
 const MIN_BUY = 10_000_000n;       // 0.01 SOL: round-trip guardrail floor
-const MIN_INFLOW = 200_000_000n;   // 0.2 SOL net early inflow
+const MIN_INFLOW = 300_000_000n;   // 0.3 SOL net early inflow
 const CREATOR_BUY_MIN = 5_000_000n;   // 0.005 SOL
 const CREATOR_BUY_MAX = 3_000_000_000n; // 3 SOL
 const MAX_AGE_SLOTS = 2;
-const MAX_HOLD_SLOTS = 600;
-const SLIPPAGE_BPS = 500;
+const MAX_HOLD_SLOTS = 300;
+const SLIPPAGE_BPS = 1000;
 
 interface Order {
   side: 'buy' | 'sell'; client_id: string; mint: Pubkey;
@@ -223,7 +226,7 @@ class Bot {
       if (this.committed() >= this.maxPositions) break;
       const age = slot - t.createdSlot;
       if (age < 0 || age > MAX_AGE_SLOTS) continue;
-      if (t.buys < 4 || t.buyers.size < 4) continue;
+      if (t.buys < 6 || t.buyers.size < 5) continue;
       if (t.inflow < MIN_INFLOW) continue;
       if (t.creatorSold) continue;
       if (t.creatorBuy < CREATOR_BUY_MIN || t.creatorBuy > CREATOR_BUY_MAX) continue;
