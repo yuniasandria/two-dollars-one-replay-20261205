@@ -3,7 +3,7 @@
 // Strategy: buy a new pump.fun curve in its first 2 slots only when the opening
 // tape shows broad, genuine demand (>= 5 distinct non-creator buyers, >= 6 buys,
 // >= 0.3 SOL net inflow, creator bought 0.005-3 SOL and has not sold). One shot
-// per mint, 0.06 SOL stake, at most 5 open positions. Exits: stop-loss -20%,
+// per mint, 0.06 SOL stake, at most 5 open positions. Exits: stop-loss -30%,
 // trailing stop (arms at +15%, trails 12%), max hold 300 slots, instant exit if
 // the creator sells. (Revision: the looser cut graded -0.33 SOL with 105
 // rejected orders — weak launches bled and the 5% slippage cap rejected the
@@ -207,7 +207,7 @@ class Bot {
       const peakNow = this.peakValue.get(mint) ?? 0n;
       let exit = false;
       if (t !== undefined && t.creatorSold) exit = true;
-      if (value * 100n <= pos.cost * 80n) exit = true; // stop-loss -20% (revision 2: with a ~37% win rate the -30% stop let losers eat the winners; cut losers faster)
+      if (value * 100n <= pos.cost * 70n) exit = true; // stop-loss -30%
       if (peakNow * 100n >= pos.cost * 115n && value * 100n <= peakNow * 88n) exit = true; // trailing
       if (age > MAX_HOLD_SLOTS) exit = true;
       if (exit) {
